@@ -1,15 +1,14 @@
-
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-import type { IProduct } from '../../products/types/product.types';
+import type { IProduct } from "../../products/types/product.types";
 
 export interface ICartItem {
-    id: number;
-    title: string;
-    price: number;
-    thumbnail: string;
-    quantity: number;
+  id: number;
+  title: string;
+  price: number;
+  thumbnail: string;
+  quantity: number;
 }
 
 interface ICartStore {
@@ -20,6 +19,12 @@ interface ICartStore {
   updateQuantity: (id: number, quantity: number) => void;
   clearCart: () => void;
 }
+
+export const selectCartItemCount = (state: ICartStore) =>
+  state.items.reduce((total, item) => total + item.quantity, 0);
+
+export const selectCartTotal = (state: ICartStore) =>
+  state.items.reduce((total, item) => total + item.price * item.quantity, 0);
 
 export const useCartStore = create<ICartStore>()(
   persist(

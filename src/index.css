@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   font-family: 'Inter', sans-serif, system-ui;
   font-synthesis: none;
@@ -10,6 +12,11 @@
 
   color: #111827;
   background: #f9fafb;
+}
+
+.dark {
+  color: #f3f4f6;
+  background: #030712;
 }
 
 * {

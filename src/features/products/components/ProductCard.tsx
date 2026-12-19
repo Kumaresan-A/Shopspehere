@@ -1,8 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import { ShoppingCart, Star } from 'lucide-react';
-import { toast } from 'sonner';
 
-import { useCartStore } from '../../cart/store/cart.store';
+import { useAddToCart } from '../../cart/hooks/useAddToCart';
 import type { IProduct } from '../types/product.types';
 import {
   formatCategoryLabel,
@@ -17,7 +16,7 @@ interface ProductCardProps {
 
 const ProductCard = ({ product }: ProductCardProps) => {
   const location = useLocation();
-  const addToCart = useCartStore((state) => state.addItem);
+  const addToCart = useAddToCart();
 
   const from =
     location.pathname === PRODUCTS_BASE_PATH
@@ -28,7 +27,6 @@ const ProductCard = ({ product }: ProductCardProps) => {
 
   const handleAddToCart = () => {
     addToCart(product);
-    toast.success(`Added "${product.title}" to cart`);
   };
 
   return (

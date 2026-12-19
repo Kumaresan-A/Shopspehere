@@ -7,9 +7,8 @@ import {
   ShoppingCart,
   Star,
 } from 'lucide-react';
-import { toast } from 'sonner';
 
-import { useCartStore } from '../../cart/store/cart.store';
+import { useAddToCart } from '../../cart/hooks/useAddToCart';
 import { useProduct } from '../hooks/useProduct';
 import { useProducts } from '../hooks/useProducts';
 import {
@@ -53,7 +52,7 @@ const ProductDetailsComp = ({ productId }: ProductDetailsCompProps) => {
   const location = useLocation();
   const backToProducts = resolveProductsBackPath(location.state);
   const { data: product, isPending, isError, error, refetch } = useProduct(productId);
-  const addToCart = useCartStore((state) => state.addItem);
+  const addToCart = useAddToCart();
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
   const { data: relatedData } = useProducts(
@@ -82,7 +81,6 @@ const ProductDetailsComp = ({ productId }: ProductDetailsCompProps) => {
 
   const handleAddToCart = () => {
     addToCart(product);
-    toast.success(`Added "${product.title}" to cart`);
   };
 
   return (

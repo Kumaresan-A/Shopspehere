@@ -1,10 +1,11 @@
 import { Search, X } from 'lucide-react';
 
-import type { ProductSortOption } from '../types/product.types';
+import type { ProductSortOption, ProductViewMode } from '@/features/products/types/product.types';
 import {
   formatCategoryLabel,
   SORT_OPTIONS,
-} from '../utils/productQueryParams';
+} from '@/features/products/utils/productQueryParams';
+import ProductViewDropdown from './ProductViewDropdown';
 
 interface ProductToolbarProps {
   searchInput: string;
@@ -15,6 +16,8 @@ interface ProductToolbarProps {
   isCategoriesLoading: boolean;
   sort: ProductSortOption;
   onSortChange: (sort: ProductSortOption) => void;
+  view: ProductViewMode;
+  onViewChange: (view: ProductViewMode) => void;
 }
 
 const ProductToolbar = (props: ProductToolbarProps) => {
@@ -27,6 +30,8 @@ const ProductToolbar = (props: ProductToolbarProps) => {
     isCategoriesLoading,
     sort,
     onSortChange,
+    view,
+    onViewChange,
   } = props;
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900 lg:flex-row lg:items-center">
@@ -55,7 +60,7 @@ const ProductToolbar = (props: ProductToolbarProps) => {
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:items-center">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:flex lg:items-center">
         <select
           value={category}
           onChange={(e) => onCategoryChange(e.target.value)}
@@ -83,6 +88,8 @@ const ProductToolbar = (props: ProductToolbarProps) => {
             </option>
           ))}
         </select>
+
+        <ProductViewDropdown view={view} onChange={onViewChange} />
       </div>
     </div>
   );

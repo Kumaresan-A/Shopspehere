@@ -1,22 +1,26 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Loader2 } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 
-import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
-import ProductList from '../components/ProductList';
-import ProductPagination from '../components/ProductPagination';
-import ProductSkeleton from '../components/ProductSkeleton';
-import { ProductEmptyState, ProductErrorState } from '../components/ProductStates';
-import ProductToolbar from '../components/ProductToolbar';
-import { useCategories } from '../hooks/useCategories';
-import { useProducts } from '../hooks/useProducts';
-import type { ProductSortOption } from '../types/product.types';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import ProductList from '@/features/products/components/ProductList';
+import ProductPagination from '@/features/products/components/ProductPagination';
+import ProductSkeleton from '@/features/products/components/ProductSkeleton';
+import { ProductEmptyState, ProductErrorState } from '@/features/products/components/ProductStates';
+import ProductToolbar from '@/features/products/components/ProductToolbar';
+import { useCategories } from '@/features/products/hooks/useCategories';
+import { useInfiniteProducts } from '@/features/products/hooks/useInfiniteProducts';
+import { useProducts } from '@/features/products/hooks/useProducts';
+import type { ProductSortOption, ProductViewMode } from '@/features/products/types/product.types';
 import {
   buildProductApiParams,
   DEFAULT_LIMIT,
   DEFAULT_PAGE,
   formatCategoryLabel,
+  getStoredProductView,
   parseProductSearchParams,
-} from '../utils/productQueryParams';
+  setStoredProductView,
+} from '@/features/products/utils/productQueryParams';
 
 const ProductPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -51,10 +55,59 @@ const ProductPage = () => {
     );
   }, [debouncedSearch, urlState.q, setSearchParams]);
 
-  const apiParams = useMemo(() => buildProductApiParams(urlState), [urlState]);
+  const [view, setView] = useState<ProductViewMode>(getStoredProductView);
+  const isInfinite = view === 'infinite';
 
-  const { data, isPending, isFetching, isError, error, refetch } = useProducts(apiParams);
+  const apiParams = useMemo(() => buildProductApiParams(urlState), [urlState]);
+  const infiniteApiParams = useMemo(() => {
+    const { page: _page, ...rest } = apiParams;
+    void _page;
+    return rest;
+  }, [apiParams]);
+
+  const paginatedQuery = useProducts(apiParams, !isInfinite);
+  const infiniteQuery = useInfiniteProducts(infiniteApiParams, isInfinite);
   const { data: categories = [], isPending: isCategoriesLoading } = useCategories();
+
+  const loadMoreRef = useRef<HTMLDivElement>(null);
+
+  const { hasNextPage, isFetchingNextPage, fetchNextPage } = infiniteQuery;
+
+  useEffect(() => {
+    if (!isInfinite || !hasNextPage || isFetchingNextPage) return;
+
+    const target = loadMoreRef.current;
+    if (!target) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          fetchNextPage();
+        }
+      },
+      { rootMargin: '200px' }
+    );
+
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [isInfinite, hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+  const products = useMemo(() => {
+    if (isInfinite) {
+      return infiniteQuery.data?.pages.flatMap((page) => page.products) ?? [];
+    }
+    return paginatedQuery.data?.products ?? [];
+  }, [isInfinite, infiniteQuery.data, paginatedQuery.data]);
+
+  const totalProducts = isInfinite
+    ? (infiniteQuery.data?.pages[0]?.total ?? 0)
+    : (paginatedQuery.data?.total ?? 0);
+
+  const isPending = isInfinite ? infiniteQuery.isPending : paginatedQuery.isPending;
+  const isFetching = isInfinite ? infiniteQuery.isFetching : paginatedQuery.isFetching;
+  const isError = isInfinite ? infiniteQuery.isError : paginatedQuery.isError;
+  const error = isInfinite ? infiniteQuery.error : paginatedQuery.error;
+  const refetch = isInfinite ? infiniteQuery.refetch : paginatedQuery.refetch;
 
   const handleCategoryChange = (category: string) => {
     setSearchInput('');
@@ -110,6 +163,22 @@ const ProductPage = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleViewChange = (nextView: ProductViewMode) => {
+    setView(nextView);
+    setStoredProductView(nextView);
+    if (nextView === 'infinite') {
+      setSearchParams(
+        (prev) => {
+          if (!prev.has('page')) return prev;
+          const next = new URLSearchParams(prev);
+          next.delete('page');
+          return next;
+        },
+        { replace: true }
+      );
+    }
+  };
+
   const handleResetFilters = () => {
     setSearchInput('');
     setSearchParams({});
@@ -149,27 +218,70 @@ const ProductPage = () => {
         isCategoriesLoading={isCategoriesLoading}
         sort={urlState.sort}
         onSortChange={handleSortChange}
+        view={view}
+        onViewChange={handleViewChange}
       />
 
       {isPending ? (
         <ProductSkeleton count={urlState.limit} />
       ) : isError ? (
         <ProductErrorState message={error?.message} onRetry={() => refetch()} />
-      ) : !data || data.products.length === 0 ? (
+      ) : products.length === 0 ? (
         <ProductEmptyState hasFilters={hasFilters} onResetFilters={handleResetFilters} />
       ) : (
-        <div className={isFetching ? 'space-y-6 opacity-75 transition-opacity' : 'space-y-6'}>
-          <ProductList products={data.products} />
-          <ProductPagination
-            page={urlState.page}
-            limit={urlState.limit}
-            total={data.total}
-            skip={data.skip}
-            currentCount={data.products.length}
-            onPageChange={handlePageChange}
-            onLimitChange={handleLimitChange}
-            isFetching={isFetching}
-          />
+        <div
+          className={
+            isFetching && !isFetchingNextPage
+              ? 'space-y-6 opacity-75 transition-opacity'
+              : 'space-y-6'
+          }
+        >
+          <ProductList products={products} />
+
+          {isInfinite ? (
+            <div className="flex flex-col items-center gap-3 py-2">
+              <div ref={loadMoreRef} className="h-1 w-full" aria-hidden="true" />
+              {isFetchingNextPage ? (
+                <div className="inline-flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  Loading more products...
+                </div>
+              ) : hasNextPage ? (
+                <button
+                  type="button"
+                  onClick={() => fetchNextPage()}
+                  className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800"
+                >
+                  Load more products
+                </button>
+              ) : (
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  Showing all{' '}
+                  <span className="font-semibold text-gray-900 dark:text-gray-100">
+                    {products.length}
+                  </span>{' '}
+                  of{' '}
+                  <span className="font-semibold text-gray-900 dark:text-gray-100">
+                    {totalProducts}
+                  </span>{' '}
+                  results
+                </p>
+              )}
+            </div>
+          ) : (
+            paginatedQuery.data && (
+              <ProductPagination
+                page={urlState.page}
+                limit={urlState.limit}
+                total={paginatedQuery.data.total}
+                skip={paginatedQuery.data.skip}
+                currentCount={paginatedQuery.data.products.length}
+                onPageChange={handlePageChange}
+                onLimitChange={handleLimitChange}
+                isFetching={isFetching}
+              />
+            )
+          )}
         </div>
       )}
     </section>

@@ -1,0 +1,122 @@
+---
+description: Enforce one default export per React component and standardized internal code ordering
+globs: src/**/*.tsx
+alwaysApply: false
+---
+
+# React Component Structure
+
+## 1. One Default Export Per Component
+
+- Export a single React component per `.tsx` file using a default export (`export default ComponentName`).
+- Do not define or export multiple components in the same file.
+- Existing files that do not yet follow this rule will be updated as needed when touched or required by dependency changes.
+
+## 2. Component Implementation Order
+
+Align code inside every React component file strictly in this top-to-bottom order:
+
+1. **Import statements**
+2. **Global state or local interfaces/types**
+3. **Module-level constants & pure helper functions** (before the component declaration)
+4. **Props destructuring**
+5. **Hooks destructuring** (custom hooks, router hooks, store hooks, query hooks)
+6. **Ref declarations** (`useRef`)
+7. **State declarations** (`useState`, `useReducer`)
+8. **`useCallback` & plain event handlers** (group non-memoized handlers immediately after `useCallback`)
+9. **`useMemo`**
+10. **`useLayoutEffect`**
+11. **`useEffect`**
+12. **Unconditional operations** (derived values, helper calls)
+13. **Conditional renders** (early returns / guard clauses, placed right before the main `return` and never above hooks)
+14. **Renders** (main `return (...)`)
+
+### Dependency-Based Hook Placement
+
+- **Custom / query hooks with dependencies**: If a custom or query hook depends on local state or `useMemo` (e.g., `useDebouncedValue(searchInput)`, `useProducts(apiParams)`), place it immediately after its dependencies.
+- **Other React hooks** (`useContext`, `useId`, `useTransition`, `useDeferredValue`, etc.): Place them based on their dependencies—under **Hooks destructuring** when independent, or immediately after the values they depend on.
+
+## Example
+
+```tsx
+// 1. Import statements
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+
+// 2. Global state or local interfaces/types
+interface ExampleProps {
+  title: string;
+  items: string[];
+  isLoading?: boolean;
+}
+
+// 3. Module-level constants & pure helpers
+const EMPTY_LABEL = 'No items available';
+
+const ExampleComponent = (props: ExampleProps) => {
+  // 4. Props destructuring
+  const { title, items, isLoading = false } = props;
+
+  // 5. Hooks destructuring
+  const [searchParams] = useSearchParams();
+
+  // 6. Ref declarations
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // 7. State declarations
+  const [selected, setSelected] = useState<string | null>(null);
+
+  // 8. useCallback & plain event handlers
+  const handleSelect = useCallback((item: string) => {
+    setSelected(item);
+  }, []);
+
+  const handleClear = () => {
+    setSelected(null);
+  };
+
+  // 9. useMemo
+  const count = useMemo(() => items.length, [items]);
+
+  // 10. useLayoutEffect
+  useLayoutEffect(() => {
+    // DOM measurements or layout sync
+  }, []);
+
+  // 11. useEffect
+  useEffect(() => {
+    // Side effects
+  }, [searchParams]);
+
+  // 12. Unconditional operations
+  const heading = `${title} (${count})`;
+
+  // 13. Conditional renders
+  if (isLoading) {
+    return <div>Loading...</div>;
+  }
+
+  if (count === 0) {
+    return <div>{EMPTY_LABEL}</div>;
+  }
+
+  // 14. Renders
+  return (
+    <div ref={containerRef}>
+      <h2>{heading}</h2>
+      {items.map((item) => (
+        <button key={item} type="button" onClick={() => handleSelect(item)}>
+          {item} {selected === item ? '(selected)' : ''}
+        </button>
+      ))}
+      {selected && (
+        <button type="button" onClick={handleClear}>
+          Clear
+        </button>
+      )}
+    </div>
+  );
+};
+
+export default ExampleComponent;
+```

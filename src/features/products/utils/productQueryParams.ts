@@ -1,8 +1,46 @@
-import type { IProductParams, ProductSortOption } from '../types/product.types';
+import type { IProductParams, ProductSortOption, ProductViewMode } from '@/features/products/types/product.types';
 
 export const DEFAULT_PAGE = 1;
 export const DEFAULT_LIMIT = 12;
+export const DEFAULT_VIEW: ProductViewMode = 'paginated';
 export const PAGE_SIZE_OPTIONS = [8, 12, 24] as const;
+
+export const VIEW_OPTIONS: { value: ProductViewMode; label: string; description: string }[] = [
+  {
+    value: 'paginated',
+    label: 'Paginated view',
+    description: 'Browse products page by page',
+  },
+  {
+    value: 'infinite',
+    label: 'Infinite scroll',
+    description: 'Load more products as you scroll',
+  },
+];
+
+const VALID_VIEW_VALUES = new Set<ProductViewMode>(VIEW_OPTIONS.map((opt) => opt.value));
+
+export const PRODUCT_VIEW_STORAGE_KEY = 'shopsphere:products:view';
+
+export const getStoredProductView = (): ProductViewMode => {
+  try {
+    const raw = window.localStorage.getItem(PRODUCT_VIEW_STORAGE_KEY) as ProductViewMode | null;
+    if (raw && VALID_VIEW_VALUES.has(raw)) {
+      return raw;
+    }
+  } catch {
+    // Ignore storage errors (e.g. private mode / restricted storage)
+  }
+  return DEFAULT_VIEW;
+};
+
+export const setStoredProductView = (view: ProductViewMode): void => {
+  try {
+    window.localStorage.setItem(PRODUCT_VIEW_STORAGE_KEY, view);
+  } catch {
+    // Ignore storage errors
+  }
+};
 
 export const SORT_OPTIONS: { value: ProductSortOption; label: string }[] = [
   { value: 'default', label: 'Default' },
@@ -24,7 +62,7 @@ export interface ProductUrlState {
   limit: number;
 }
 
-export function parseProductSearchParams(searchParams: URLSearchParams): ProductUrlState {
+export const parseProductSearchParams = (searchParams: URLSearchParams): ProductUrlState => {
   const rawQ = searchParams.get('q')?.trim() ?? '';
   const rawCategory = rawQ ? '' : (searchParams.get('category')?.trim() ?? '');
 
@@ -47,11 +85,11 @@ export function parseProductSearchParams(searchParams: URLSearchParams): Product
     page,
     limit,
   };
-}
+};
 
-export function mapSortToApiParams(
+export const mapSortToApiParams = (
   sort: ProductSortOption
-): Pick<IProductParams, 'sortBy' | 'order'> {
+): Pick<IProductParams, 'sortBy' | 'order'> => {
   switch (sort) {
     case 'price-asc':
       return { sortBy: 'price', order: 'asc' };
@@ -65,9 +103,9 @@ export function mapSortToApiParams(
     default:
       return {};
   }
-}
+};
 
-export function buildProductApiParams(state: ProductUrlState): IProductParams {
+export const buildProductApiParams = (state: ProductUrlState): IProductParams => {
   const sortParams = mapSortToApiParams(state.sort);
   return {
     limit: state.limit,
@@ -76,14 +114,14 @@ export function buildProductApiParams(state: ProductUrlState): IProductParams {
     category: state.q ? undefined : state.category || undefined,
     ...sortParams,
   };
-}
+};
 
-export function formatCategoryLabel(slug: string): string {
+export const formatCategoryLabel = (slug: string): string => {
   return slug
     .split('-')
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(' ');
-}
+};  
 
 export interface ProductNavigationState {
   from?: string;
@@ -91,7 +129,7 @@ export interface ProductNavigationState {
 
 export const PRODUCTS_BASE_PATH = '/products';
 
-export function resolveProductsBackPath(state: unknown): string {
+export const resolveProductsBackPath = (state: unknown): string => {
   if (state && typeof state === 'object' && 'from' in state) {
     const { from } = state as ProductNavigationState;
     if (
@@ -102,4 +140,4 @@ export function resolveProductsBackPath(state: unknown): string {
     }
   }
   return PRODUCTS_BASE_PATH;
-}
+};

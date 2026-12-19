@@ -27,6 +27,8 @@ export type ProductSortOption =
   | 'rating-desc'
   | 'title-asc';
 
+export type ProductViewMode = 'paginated' | 'infinite';
+
 export interface IProductParams {
   limit?: number;
   page?: number;

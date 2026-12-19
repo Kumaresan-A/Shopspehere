@@ -1,14 +1,24 @@
-import { BrowserRouter } from "react-router-dom";
-import { Toaster } from "sonner";
+import type { ReactNode } from 'react';
+import { BrowserRouter } from 'react-router-dom';
+import { Toaster } from 'sonner';
 
-import { QueryProvider } from "./QueryProvider";
+import { selectTheme, useUIStore } from '@/store/ui.store';
+import { QueryProvider } from './QueryProvider';
 
-const AppProvider = ({ children }: { children: React.ReactNode }) => {
+interface AppProviderProps {
+  children: ReactNode;
+}
+
+const AppProvider = (props: AppProviderProps) => {
+  const { children } = props;
+
+  const theme = useUIStore(selectTheme);
+
   return (
     <QueryProvider>
       <BrowserRouter>
         {children}
-        <Toaster richColors position="top-right" />
+        <Toaster theme={theme} richColors position="top-right" />
       </BrowserRouter>
     </QueryProvider>
   );

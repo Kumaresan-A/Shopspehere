@@ -1,9 +1,9 @@
-import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 
-import type { IProduct } from "../../products/types/product.types";
+import type { IProduct } from '@/features/products/types/product.types';
 
-interface IWishlistStore {
+export interface IWishlistStore {
   items: IProduct[];
 
   addItem: (item: IProduct) => void;
@@ -13,7 +13,12 @@ interface IWishlistStore {
   clear: () => void;
 }
 
+export const selectWishlistItems = (state: IWishlistStore) => state.items;
+
 export const selectWishlistCount = (state: IWishlistStore) => state.items.length;
+
+export const selectIsInWishlist = (id: number) => (state: IWishlistStore) =>
+  state.items.some((item) => item.id === id);
 
 export const useWishlistStore = create<IWishlistStore>()(
   persist(
@@ -24,7 +29,7 @@ export const useWishlistStore = create<IWishlistStore>()(
         set((state) => {
           const existingItem = state.items.find((i) => i.id === item.id);
           if (existingItem) {
-            return { items: state.items };
+            return state;
           }
           return { items: [...state.items, item] };
         }),
@@ -45,10 +50,12 @@ export const useWishlistStore = create<IWishlistStore>()(
           return { items: [...state.items, item] };
         }),
 
-      isInWishlist: (id) => !!get().items.some((item) => item.id === id),
+      isInWishlist: (id) => get().items.some((item) => item.id === id),
 
       clear: () => set({ items: [] }),
     }),
-    { name: "shopsphere-wishlist" }
+    {
+      name: 'shopsphere-wishlist',
+    }
   )
 );

@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 
-export default function NotFoundPage() {
+const NotFoundPage = () => {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center">
       <h1 className="text-6xl font-bold">
@@ -19,4 +19,6 @@ export default function NotFoundPage() {
       </Link>
     </div>
   );
-}
+};
+
+export default NotFoundPage;

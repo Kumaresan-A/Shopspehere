@@ -1,18 +1,38 @@
-import { useEffect } from "react";
-import { Outlet } from "react-router-dom";
+import { useEffect } from 'react';
+import { Outlet } from 'react-router-dom';
 
-import { useUIStore } from "../../store/ui.store";
-import Header from "./Header";
-import Sidebar from "./Sidebar";
+import {
+  selectIsSidebarOpen,
+  selectTheme,
+  useUIStore,
+} from '@/store/ui.store';
+import Header from './Header';
+import Sidebar from './Sidebar';
 
 const MainLayout = () => {
-  const theme = useUIStore((state) => state.theme);
-  const isSidebarOpen = useUIStore((state) => state.isSidebarOpen);
-  const setIsSidebarOpen = useUIStore((state) => state.setIsSidebarOpen);
+  const theme = useUIStore(selectTheme);
+  const isSidebarOpen = useUIStore(selectIsSidebarOpen);
+  const closeSidebar = useUIStore((state) => state.closeSidebar);
 
   useEffect(() => {
-    document.documentElement.classList.toggle("dark", theme === "dark");
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    document.documentElement.style.colorScheme = theme;
   }, [theme]);
+
+  useEffect(() => {
+    if (!isSidebarOpen) {
+      return;
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        closeSidebar();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [closeSidebar, isSidebarOpen]);
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
@@ -24,7 +44,7 @@ const MainLayout = () => {
             type="button"
             aria-label="Close menu overlay"
             className="fixed inset-0 z-10 bg-black/40 md:hidden"
-            onClick={() => setIsSidebarOpen(false)}
+            onClick={closeSidebar}
           />
         )}
 

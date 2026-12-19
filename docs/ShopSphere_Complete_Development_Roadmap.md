@@ -165,8 +165,9 @@ DummyJSON provides sample product data. Its write operations are simulated and s
 
 ---
 
-## Phase 3 — Global State Management
+## Phase 3 — Global State Management ✅ Completed
 
+**Status:** Completed  
 **Objective:** Extend the initial Zustand stores into complete cart, wishlist, and UI experiences.
 
 ### 3.1 Cart functionality
@@ -393,7 +394,7 @@ shopsphere/
 | --- | --- | --- | --- |
 | 1 | Foundation | Configured application | Completed |
 | 2 | Product management | Product discovery experience | Completed |
-| 3 | Global state | Cart and wishlist | Pending |
+| 3 | Global state | Cart and wishlist | Completed |
 | 4 | Mutations | Data synchronization | Pending |
 | 5 | Advanced frontend | Analytics and optimization | Pending |
 | 6 | Production readiness | Tested and deployed portfolio project | Pending |
@@ -435,4 +436,4 @@ At the end of all six phases, ShopSphere should demonstrate advanced React and T
 
 **Final objective:** A complete, professional-grade frontend portfolio project that can be demonstrated in technical interviews and used to showcase practical Lead Frontend Engineer skills.
 
-**Execution status:** Phases 1 and 2 completed. Continue with Phase 3 — Global State Management.
+**Execution status:** Phases 1, 2, and 3 completed. Continue with Phase 4 — Mutations and Data Synchronization.

@@ -1,5 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
+import { PAGE_SIZE_OPTIONS } from '../utils/productQueryParams';
+
 interface ProductPaginationProps {
   page: number;
   limit: number;
@@ -7,6 +9,7 @@ interface ProductPaginationProps {
   skip: number;
   currentCount: number;
   onPageChange: (page: number) => void;
+  onLimitChange: (limit: number) => void;
   isFetching?: boolean;
 }
 
@@ -17,6 +20,7 @@ const ProductPagination = ({
   skip,
   currentCount,
   onPageChange,
+  onLimitChange,
   isFetching = false,
 }: ProductPaginationProps) => {
   const totalPages = Math.max(1, Math.ceil(total / limit));
@@ -31,30 +35,46 @@ const ProductPagination = ({
         <span className="font-semibold text-gray-900 dark:text-gray-100">{total}</span> results
       </p>
 
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => onPageChange(page - 1)}
-          disabled={page <= 1 || isFetching}
-          className="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-200 dark:hover:bg-gray-800"
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <select
+          value={limit}
+          onChange={(e) => onLimitChange(Number(e.target.value))}
+          disabled={isFetching}
+          aria-label="Products per page"
+          className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100"
         >
-          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-          Previous
-        </button>
+          {PAGE_SIZE_OPTIONS.map((size) => (
+            <option key={size} value={size}>
+              {size} / page
+            </option>
+          ))}
+        </select>
 
-        <span className="px-2 font-medium text-gray-700 dark:text-gray-300">
-          Page {page} of {totalPages}
-        </span>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onPageChange(page - 1)}
+            disabled={page <= 1 || isFetching}
+            className="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-200 dark:hover:bg-gray-800"
+          >
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            Previous
+          </button>
 
-        <button
-          type="button"
-          onClick={() => onPageChange(page + 1)}
-          disabled={page >= totalPages || isFetching}
-          className="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-200 dark:hover:bg-gray-800"
-        >
-          Next
-          <ChevronRight className="h-4 w-4" aria-hidden="true" />
-        </button>
+          <span className="px-2 font-medium text-gray-700 dark:text-gray-300">
+            Page {page} of {totalPages}
+          </span>
+
+          <button
+            type="button"
+            onClick={() => onPageChange(page + 1)}
+            disabled={page >= totalPages || isFetching}
+            className="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-200 dark:hover:bg-gray-800"
+          >
+            Next
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
       </div>
     </div>
   );

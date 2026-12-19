@@ -149,8 +149,6 @@ const ProductPage = () => {
         isCategoriesLoading={isCategoriesLoading}
         sort={urlState.sort}
         onSortChange={handleSortChange}
-        limit={urlState.limit}
-        onLimitChange={handleLimitChange}
       />
 
       {isPending ? (
@@ -169,6 +167,7 @@ const ProductPage = () => {
             skip={data.skip}
             currentCount={data.products.length}
             onPageChange={handlePageChange}
+            onLimitChange={handleLimitChange}
             isFetching={isFetching}
           />
         </div>

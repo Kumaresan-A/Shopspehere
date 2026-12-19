@@ -3,7 +3,6 @@ import { Search, X } from 'lucide-react';
 import type { ProductSortOption } from '../types/product.types';
 import {
   formatCategoryLabel,
-  PAGE_SIZE_OPTIONS,
   SORT_OPTIONS,
 } from '../utils/productQueryParams';
 
@@ -16,12 +15,19 @@ interface ProductToolbarProps {
   isCategoriesLoading: boolean;
   sort: ProductSortOption;
   onSortChange: (sort: ProductSortOption) => void;
-  limit: number;
-  onLimitChange: (limit: number) => void;
 }
 
 const ProductToolbar = (props: ProductToolbarProps) => {
-  const { searchInput, onSearchInputChange, category, onCategoryChange, categories, isCategoriesLoading, sort, onSortChange, limit, onLimitChange } = props;
+  const {
+    searchInput,
+    onSearchInputChange,
+    category,
+    onCategoryChange,
+    categories,
+    isCategoriesLoading,
+    sort,
+    onSortChange,
+  } = props;
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900 lg:flex-row lg:items-center">
       <div className="relative flex-1">
@@ -49,7 +55,7 @@ const ProductToolbar = (props: ProductToolbarProps) => {
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:flex lg:items-center">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:items-center">
         <select
           value={category}
           onChange={(e) => onCategoryChange(e.target.value)}
@@ -74,19 +80,6 @@ const ProductToolbar = (props: ProductToolbarProps) => {
           {SORT_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
-            </option>
-          ))}
-        </select>
-
-        <select
-          value={limit}
-          onChange={(e) => onLimitChange(Number(e.target.value))}
-          aria-label="Products per page"
-          className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100"
-        >
-          {PAGE_SIZE_OPTIONS.map((size) => (
-            <option key={size} value={size}>
-              {size} / page
             </option>
           ))}
         </select>

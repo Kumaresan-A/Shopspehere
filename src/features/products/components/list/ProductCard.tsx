@@ -1,22 +1,54 @@
+import type { MouseEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ShoppingCart, Star } from 'lucide-react';
 
-import { useAddToCart } from '../../cart/hooks/useAddToCart';
-import type { IProduct } from '../types/product.types';
+import { useAddToCart } from '@/features/cart/hooks/useAddToCart';
+import { saveProductScrollY } from '@/features/products/hooks/useProductScrollRestoration';
+import type { IProduct } from '@/features/products/types/product.types';
 import {
   formatCategoryLabel,
   PRODUCTS_BASE_PATH,
   type ProductNavigationState,
   resolveProductsBackPath,
-} from '../utils/productQueryParams';
+} from '@/features/products/utils/productQueryParams';
 
 interface ProductCardProps {
   product: IProduct;
+  onSelectProduct?: (productId: number) => void;
+  isSelected?: boolean;
 }
 
-const ProductCard = ({ product }: ProductCardProps) => {
+const ProductCard = (props: ProductCardProps) => {
+  const { product, onSelectProduct, isSelected = false } = props;
+
   const location = useLocation();
   const addToCart = useAddToCart();
+
+  const handleOpenProduct = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+
+    if (onSelectProduct) {
+      event.preventDefault();
+      onSelectProduct(product.id);
+      return;
+    }
+
+    if (location.pathname === PRODUCTS_BASE_PATH) {
+      saveProductScrollY(`${location.pathname}${location.search}`, window.scrollY);
+    }
+  };
+
+  const handleAddToCart = () => {
+    addToCart(product);
+  };
 
   const from =
     location.pathname === PRODUCTS_BASE_PATH
@@ -25,15 +57,18 @@ const ProductCard = ({ product }: ProductCardProps) => {
   const linkState: ProductNavigationState | undefined =
     from !== PRODUCTS_BASE_PATH ? { from } : undefined;
 
-  const handleAddToCart = () => {
-    addToCart(product);
-  };
-
   return (
-    <article className="group flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md dark:border-gray-800 dark:bg-gray-900">
+    <article
+      className={`group flex flex-col overflow-hidden rounded-xl border bg-white shadow-sm transition-shadow hover:shadow-md dark:bg-gray-900 ${
+        isSelected
+          ? 'border-blue-500 ring-2 ring-blue-500/30 dark:border-blue-400 dark:ring-blue-400/30'
+          : 'border-gray-200 dark:border-gray-800'
+      }`}
+    >
       <Link
         to={`/products/${product.id}`}
         state={linkState}
+        onClick={handleOpenProduct}
         className="relative block aspect-[4/3] overflow-hidden bg-gray-100 dark:bg-gray-800"
       >
         <img
@@ -63,6 +98,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
         <Link
           to={`/products/${product.id}`}
           state={linkState}
+          onClick={handleOpenProduct}
           className="mb-1.5 line-clamp-1 text-base font-semibold text-gray-900 transition-colors hover:text-blue-600 dark:text-gray-100 dark:hover:text-blue-400"
         >
           {product.title}

@@ -1,8 +1,14 @@
-import type { IProductParams, ProductSortOption, ProductViewMode } from '@/features/products/types/product.types';
+import type {
+  IProductParams,
+  ProductDetailDisplayMode,
+  ProductSortOption,
+  ProductViewMode,
+} from '@/features/products/types/product.types';
 
 export const DEFAULT_PAGE = 1;
 export const DEFAULT_LIMIT = 12;
 export const DEFAULT_VIEW: ProductViewMode = 'paginated';
+export const DEFAULT_DETAIL_MODE: ProductDetailDisplayMode = 'page';
 export const PAGE_SIZE_OPTIONS = [8, 12, 24] as const;
 
 export const VIEW_OPTIONS: { value: ProductViewMode; label: string; description: string }[] = [
@@ -18,9 +24,30 @@ export const VIEW_OPTIONS: { value: ProductViewMode; label: string; description:
   },
 ];
 
+export const DETAIL_MODE_OPTIONS: {
+  value: ProductDetailDisplayMode;
+  label: string;
+  description: string;
+}[] = [
+  {
+    value: 'page',
+    label: 'Full page',
+    description: 'Open product details on a dedicated page',
+  },
+  {
+    value: 'drawer',
+    label: 'Side drawer',
+    description: 'Open details alongside the catalog',
+  },
+];
+
 const VALID_VIEW_VALUES = new Set<ProductViewMode>(VIEW_OPTIONS.map((opt) => opt.value));
+const VALID_DETAIL_MODE_VALUES = new Set<ProductDetailDisplayMode>(
+  DETAIL_MODE_OPTIONS.map((opt) => opt.value)
+);
 
 export const PRODUCT_VIEW_STORAGE_KEY = 'shopsphere:products:view';
+export const PRODUCT_DETAIL_MODE_STORAGE_KEY = 'shopsphere:products:detail-mode';
 
 export const getStoredProductView = (): ProductViewMode => {
   try {
@@ -37,6 +64,28 @@ export const getStoredProductView = (): ProductViewMode => {
 export const setStoredProductView = (view: ProductViewMode): void => {
   try {
     window.localStorage.setItem(PRODUCT_VIEW_STORAGE_KEY, view);
+  } catch {
+    // Ignore storage errors
+  }
+};
+
+export const getStoredProductDetailMode = (): ProductDetailDisplayMode => {
+  try {
+    const raw = window.localStorage.getItem(
+      PRODUCT_DETAIL_MODE_STORAGE_KEY
+    ) as ProductDetailDisplayMode | null;
+    if (raw && VALID_DETAIL_MODE_VALUES.has(raw)) {
+      return raw;
+    }
+  } catch {
+    // Ignore storage errors (e.g. private mode / restricted storage)
+  }
+  return DEFAULT_DETAIL_MODE;
+};
+
+export const setStoredProductDetailMode = (mode: ProductDetailDisplayMode): void => {
+  try {
+    window.localStorage.setItem(PRODUCT_DETAIL_MODE_STORAGE_KEY, mode);
   } catch {
     // Ignore storage errors
   }
@@ -125,6 +174,7 @@ export const formatCategoryLabel = (slug: string): string => {
 
 export interface ProductNavigationState {
   from?: string;
+  restoreScroll?: boolean;
 }
 
 export const PRODUCTS_BASE_PATH = '/products';
@@ -140,4 +190,11 @@ export const resolveProductsBackPath = (state: unknown): string => {
     }
   }
   return PRODUCTS_BASE_PATH;
+};
+
+export const shouldRestoreProductsScroll = (state: unknown): boolean => {
+  if (state && typeof state === 'object' && 'restoreScroll' in state) {
+    return (state as ProductNavigationState).restoreScroll === true;
+  }
+  return false;
 };

@@ -29,6 +29,8 @@ export type ProductSortOption =
 
 export type ProductViewMode = 'paginated' | 'infinite';
 
+export type ProductDetailDisplayMode = 'page' | 'drawer';
+
 export interface IProductParams {
   limit?: number;
   page?: number;

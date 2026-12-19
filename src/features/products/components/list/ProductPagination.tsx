@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
-import { PAGE_SIZE_OPTIONS } from '../utils/productQueryParams';
+import { PAGE_SIZE_OPTIONS } from '@/features/products/utils/productQueryParams';
 
 interface ProductPaginationProps {
   page: number;

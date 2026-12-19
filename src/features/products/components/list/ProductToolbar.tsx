@@ -1,6 +1,10 @@
 import { Search, X } from 'lucide-react';
 
-import type { ProductSortOption, ProductViewMode } from '@/features/products/types/product.types';
+import type {
+  ProductDetailDisplayMode,
+  ProductSortOption,
+  ProductViewMode,
+} from '@/features/products/types/product.types';
 import {
   formatCategoryLabel,
   SORT_OPTIONS,
@@ -18,6 +22,8 @@ interface ProductToolbarProps {
   onSortChange: (sort: ProductSortOption) => void;
   view: ProductViewMode;
   onViewChange: (view: ProductViewMode) => void;
+  detailMode: ProductDetailDisplayMode;
+  onDetailModeChange: (mode: ProductDetailDisplayMode) => void;
 }
 
 const ProductToolbar = (props: ProductToolbarProps) => {
@@ -32,6 +38,8 @@ const ProductToolbar = (props: ProductToolbarProps) => {
     onSortChange,
     view,
     onViewChange,
+    detailMode,
+    onDetailModeChange,
   } = props;
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900 lg:flex-row lg:items-center">
@@ -89,7 +97,12 @@ const ProductToolbar = (props: ProductToolbarProps) => {
           ))}
         </select>
 
-        <ProductViewDropdown view={view} onChange={onViewChange} />
+        <ProductViewDropdown
+          view={view}
+          onChange={onViewChange}
+          detailMode={detailMode}
+          onDetailModeChange={onDetailModeChange}
+        />
       </div>
     </div>
   );

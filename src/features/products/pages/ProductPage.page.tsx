@@ -233,8 +233,8 @@ const ProductPage = () => {
         onDetailModeChange={handleDetailModeChange}
       />
 
-      <div className={isDrawerOpen ? 'xl:flex xl:items-start xl:gap-6' : undefined}>
-        <div className={isDrawerOpen ? 'min-w-0 flex-1' : undefined}>
+      <div className="xl:flex xl:items-start">
+        <div className="min-w-0 flex-1">
           <ProductCatalogContent
             products={products}
             totalProducts={totalProducts}
@@ -260,14 +260,13 @@ const ProductPage = () => {
           />
         </div>
 
-        {isDrawerOpen && (
-          <ProductDetailsDrawer
-            productId={selectedProductId}
-            onClose={handleCloseDrawer}
-            onSelectProduct={handleSelectProduct}
-            fullPageBackPath={fullPageBackPath}
-          />
-        )}
+        <ProductDetailsDrawer
+          isOpen={isDrawerOpen}
+          productId={selectedProductId}
+          onClose={handleCloseDrawer}
+          onSelectProduct={handleSelectProduct}
+          fullPageBackPath={fullPageBackPath}
+        />
       </div>
     </section>
   );

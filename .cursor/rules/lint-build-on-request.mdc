@@ -1,0 +1,20 @@
+---
+description: Only run lint and build commands when the user explicitly asks for them in this project
+alwaysApply: true
+---
+
+# Run Lint and Build Only On Request
+
+Do NOT run lint or build commands after each implementation step in this project. They are slow, and the user runs them manually when needed.
+
+Commands to avoid unless the user explicitly asks:
+
+- `npm run lint`, `npm run build`, `npm run dev` checks that wrap them
+- `eslint`, `tsc`, `tsc -b`, `vite build`
+
+Instead:
+
+- Finish the implementation and verify by reading the code.
+- Mention in the final summary that lint and build were not run and that the user can run `npm run lint` and `npm run build` when needed.
+
+Run these commands only when the user explicitly requests them in the current message.

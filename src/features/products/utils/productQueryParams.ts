@@ -84,3 +84,22 @@ export function formatCategoryLabel(slug: string): string {
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(' ');
 }
+
+export interface ProductNavigationState {
+  from?: string;
+}
+
+export const PRODUCTS_BASE_PATH = '/products';
+
+export function resolveProductsBackPath(state: unknown): string {
+  if (state && typeof state === 'object' && 'from' in state) {
+    const { from } = state as ProductNavigationState;
+    if (
+      typeof from === 'string' &&
+      (from === PRODUCTS_BASE_PATH || from.startsWith(`${PRODUCTS_BASE_PATH}?`))
+    ) {
+      return from;
+    }
+  }
+  return PRODUCTS_BASE_PATH;
+}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowLeft,
   ChevronRight,
@@ -12,7 +12,10 @@ import { toast } from 'sonner';
 import { useCartStore } from '../../cart/store/cart.store';
 import { useProduct } from '../hooks/useProduct';
 import { useProducts } from '../hooks/useProducts';
-import { formatCategoryLabel } from '../utils/productQueryParams';
+import {
+  formatCategoryLabel,
+  resolveProductsBackPath,
+} from '../utils/productQueryParams';
 import ProductList from './ProductList';
 import { ProductErrorState } from './ProductStates';
 
@@ -47,6 +50,8 @@ const ProductDetailsSkeleton = () => (
 );
 
 const ProductDetailsComp = ({ productId }: ProductDetailsCompProps) => {
+  const location = useLocation();
+  const backToProducts = resolveProductsBackPath(location.state);
   const { data: product, isPending, isError, error, refetch } = useProduct(productId);
   const addToCart = useCartStore((state) => state.addItem);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
@@ -87,7 +92,7 @@ const ProductDetailsComp = ({ productId }: ProductDetailsCompProps) => {
           Home
         </Link>
         <ChevronRight className="h-4 w-4" aria-hidden="true" />
-        <Link to="/products" className="hover:text-blue-600 dark:hover:text-blue-400">
+        <Link to={backToProducts} className="hover:text-blue-600 dark:hover:text-blue-400">
           Products
         </Link>
         <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -194,7 +199,7 @@ const ProductDetailsComp = ({ productId }: ProductDetailsCompProps) => {
             </button>
 
             <Link
-              to="/products"
+              to={backToProducts}
               className="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-3 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />

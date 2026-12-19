@@ -1,17 +1,30 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { ShoppingCart, Star } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { useCartStore } from '../../cart/store/cart.store';
 import type { IProduct } from '../types/product.types';
-import { formatCategoryLabel } from '../utils/productQueryParams';
+import {
+  formatCategoryLabel,
+  PRODUCTS_BASE_PATH,
+  type ProductNavigationState,
+  resolveProductsBackPath,
+} from '../utils/productQueryParams';
 
 interface ProductCardProps {
   product: IProduct;
 }
 
 const ProductCard = ({ product }: ProductCardProps) => {
+  const location = useLocation();
   const addToCart = useCartStore((state) => state.addItem);
+
+  const from =
+    location.pathname === PRODUCTS_BASE_PATH
+      ? `${location.pathname}${location.search}`
+      : resolveProductsBackPath(location.state);
+  const linkState: ProductNavigationState | undefined =
+    from !== PRODUCTS_BASE_PATH ? { from } : undefined;
 
   const handleAddToCart = () => {
     addToCart(product);
@@ -22,6 +35,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
     <article className="group flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md dark:border-gray-800 dark:bg-gray-900">
       <Link
         to={`/products/${product.id}`}
+        state={linkState}
         className="relative block aspect-[4/3] overflow-hidden bg-gray-100 dark:bg-gray-800"
       >
         <img
@@ -50,6 +64,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
 
         <Link
           to={`/products/${product.id}`}
+          state={linkState}
           className="mb-1.5 line-clamp-1 text-base font-semibold text-gray-900 transition-colors hover:text-blue-600 dark:text-gray-100 dark:hover:text-blue-400"
         >
           {product.title}

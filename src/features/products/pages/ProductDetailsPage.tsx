@@ -1,9 +1,12 @@
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 
 import ProductDetailsComp from '../components/ProductDetailsComp';
+import { resolveProductsBackPath } from '../utils/productQueryParams';
 
 const ProductDetailsPage = () => {
   const { id } = useParams<{ id: string }>();
+  const location = useLocation();
+  const backToProducts = resolveProductsBackPath(location.state);
   const numericId = Number(id);
 
   if (!id || !Number.isInteger(numericId) || numericId <= 0) {
@@ -16,7 +19,7 @@ const ProductDetailsPage = () => {
           The product ID in the URL is invalid.
         </p>
         <Link
-          to="/products"
+          to={backToProducts}
           className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700"
         >
           Back to Products

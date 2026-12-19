@@ -1,12 +1,31 @@
-import { useParams } from 'react-router-dom';
-import ProductDetailsComponent from '../Components/ProductDetailsComp';
+import { Link, useParams } from 'react-router-dom';
+
+import ProductDetailsComp from '../components/ProductDetailsComp';
 
 const ProductDetailsPage = () => {
-    const { id } = useParams<{ id: string }>();
-    if (!id) {
-        return <div>Product not found</div>;
-    }
-    return <ProductDetailsComponent productId={id} />;
+  const { id } = useParams<{ id: string }>();
+  const numericId = Number(id);
+
+  if (!id || !Number.isInteger(numericId) || numericId <= 0) {
+    return (
+      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-gray-300 bg-white px-6 py-16 text-center dark:border-gray-700 dark:bg-gray-900">
+        <h1 className="text-xl font-bold text-gray-900 dark:text-white">
+          Product not found
+        </h1>
+        <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+          The product ID in the URL is invalid.
+        </p>
+        <Link
+          to="/products"
+          className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700"
+        >
+          Back to Products
+        </Link>
+      </div>
+    );
+  }
+
+  return <ProductDetailsComp key={numericId} productId={numericId} />;
 };
 
 export default ProductDetailsPage;

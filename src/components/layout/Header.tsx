@@ -1,9 +1,9 @@
 import { Link } from "react-router-dom";
-import { Heart, Menu, Moon, ShoppingCart, Sun, X } from "lucide-react";
+import { Heart, Menu, Moon, ShoppingCart, Sun, User, X } from "lucide-react";
 
-import { selectCartItemCount, useCartStore } from "../../features/cart/store/cart.store";
-import { selectWishlistCount, useWishlistStore } from "../../features/wishlist/store/wishlist.store";
-import { useUIStore } from "../../store/ui.store";
+import { selectCartItemCount, useCartStore } from "@/features/cart/store/cart.store";
+import { selectWishlistCount, useWishlistStore } from "@/features/wishlist/store/wishlist.store";
+import { useUIStore } from "@/store/ui.store";
 
 export default function Header() {
   const cartCount = useCartStore(selectCartItemCount);
@@ -55,6 +55,14 @@ export default function Header() {
           <ShoppingCart size={20} />
           <span>{cartCount}</span>
         </Link>
+
+        <button
+          type="button"
+          className="rounded-full p-2 text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+          aria-label="Profile"
+        >
+          <User size={20} />
+        </button>
       </div>
     </header>
   );

@@ -1,9 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { productApi } from '../api/product.api';
-import { productKeys } from '../api/productKeys';
+import { productApi } from '@/features/products/api/product.api';
+import { productKeys } from '@/features/products/api/productKeys';
 
-import type { IProduct } from '../types/product.types';
+import type { IProduct } from '@/features/products/types/product.types';
 
 interface IUpdateProduct {
     id: number;

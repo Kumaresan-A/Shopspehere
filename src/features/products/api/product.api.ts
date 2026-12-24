@@ -1,5 +1,12 @@
-import { apiClient } from '../../../lib/axios';
-import type { IProduct, IProductParams, IProductResponse } from '../types/product.types';
+import { apiClient } from '@/lib/axios';
+import type {
+  ICreateProductPayload,
+  IDeleteProductResponse,
+  IProduct,
+  IProductParams,
+  IProductResponse,
+  IUpdateProductPayload,
+} from '@/features/products/types/product.types';
 
 export const productApi = {
   getProducts: async (params: IProductParams): Promise<IProductResponse> => {
@@ -45,8 +52,23 @@ export const productApi = {
     return response.data;
   },
 
-  updateProduct: async (id: number, data: Partial<IProduct>): Promise<IProduct> => {
+  createProduct: async (data: ICreateProductPayload): Promise<IProduct> => {
+    const response = await apiClient.post<IProduct>('/products/add', data);
+    return response.data;
+  },
+
+  updateProduct: async (
+    id: number,
+    data: IUpdateProductPayload
+  ): Promise<IProduct> => {
     const response = await apiClient.patch<IProduct>(`/products/${id}`, data);
+    return response.data;
+  },
+
+  deleteProduct: async (id: number): Promise<IDeleteProductResponse> => {
+    const response = await apiClient.delete<IDeleteProductResponse>(
+      `/products/${id}`
+    );
     return response.data;
   },
 };

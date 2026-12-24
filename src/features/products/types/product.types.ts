@@ -39,3 +39,22 @@ export interface IProductParams {
   sortBy?: string;
   order?: 'asc' | 'desc';
 }
+
+export interface ICreateProductPayload {
+  title: string;
+  description: string;
+  category: string;
+  price: number;
+  discountPercentage: number;
+  stock: number;
+  brand?: string;
+  thumbnail: string;
+  images?: string[];
+}
+
+export type IUpdateProductPayload = Partial<ICreateProductPayload>;
+
+export interface IDeleteProductResponse extends IProduct {
+  isDeleted: boolean;
+  deletedOn: string;
+}

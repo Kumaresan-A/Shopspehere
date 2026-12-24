@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { Plus } from 'lucide-react';
 
 import ProductDetailsDrawer from '@/features/products/components/details/ProductDetailsDrawer';
 import ProductCatalogContent from '@/features/products/components/list/ProductCatalogContent';
@@ -197,7 +198,7 @@ const ProductPage = () => {
 
   return (
     <section className="space-y-6">
-      <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
             Products
@@ -211,11 +212,22 @@ const ProductPage = () => {
           </p>
         </div>
 
-        {isFetching && !isPending && (
-          <span className="text-xs font-medium text-blue-600 dark:text-blue-400">
-            Updating results...
-          </span>
-        )}
+        <div className="flex items-center gap-3">
+          {isFetching && !isPending && (
+            <span className="text-xs font-medium text-blue-600 dark:text-blue-400">
+              Updating results...
+            </span>
+          )}
+
+          <Link
+            to="/products/new"
+            state={{ from: fullPageBackPath }}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Add Product
+          </Link>
+        </div>
       </div>
 
       <ProductToolbar

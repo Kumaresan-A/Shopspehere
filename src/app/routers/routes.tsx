@@ -1,14 +1,16 @@
 import { lazy, Suspense } from "react";
 import  { Routes, Route } from "react-router-dom";
 
-import MainLayout from "../../components/layout/MainLayout";
-import NotFoundPage from "../../pages/NotFoundPage";
+import MainLayout from "@/components/layout/MainLayout";
+import NotFoundPage from "@/pages/NotFoundPage";
 
-const DashboardPage = lazy(() => import("../../features/dashboard/pages/DashboardPage"));
-const ProductsPage = lazy(() => import("../../features/products/pages/ProductPage.page"));
-const ProductDetailsPage = lazy(() => import("../../features/products/pages/ProductDetailsPage"));
-const CartPage = lazy(() => import("../../features/cart/pages/CartPage"));
-const WishlistPage = lazy(() => import("../../features/wishlist/pages/WishListPage"));
+const DashboardPage = lazy(() => import("@/features/dashboard/pages/DashboardPage"));
+const ProductsPage = lazy(() => import("@/features/products/pages/ProductPage.page"));
+const CreateProductPage = lazy(() => import("@/features/products/pages/CreateProductPage"));
+const EditProductPage = lazy(() => import("@/features/products/pages/EditProductPage"));
+const ProductDetailsPage = lazy(() => import("@/features/products/pages/ProductDetailsPage"));
+const CartPage = lazy(() => import("@/features/cart/pages/CartPage"));
+const WishlistPage = lazy(() => import("@/features/wishlist/pages/WishListPage"));
 
 const RouteLoader = () => {
     return (
@@ -25,6 +27,8 @@ const AppRoutes = () => {
                 <Route element={<MainLayout />}>
                     <Route path="/" element={<DashboardPage />} />
                     <Route path="/products" element={<ProductsPage />} />
+                    <Route path="/products/new" element={<CreateProductPage />} />
+                    <Route path="/products/:id/edit" element={<EditProductPage />} />
                     <Route path="/products/:id" element={<ProductDetailsPage />} />
                     <Route path="/cart" element={<CartPage />} />
                     <Route path="/wishlist" element={<WishlistPage />} />

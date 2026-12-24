@@ -1,12 +1,15 @@
-import { Link, useLocation } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 
+import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import { useAddToCart } from '@/features/cart/hooks/useAddToCart';
 import {
   selectCartItemQuantity,
   useCartStore,
 } from '@/features/cart/store/cart.store';
 import { ProductErrorState } from '@/features/products/components/ProductStates';
+import { useDeleteProduct } from '@/features/products/hooks/useDeleteProduct';
 import { useProduct } from '@/features/products/hooks/useProduct';
 import { useProducts } from '@/features/products/hooks/useProducts';
 import { resolveProductsBackPath } from '@/features/products/utils/productQueryParams';
@@ -25,6 +28,7 @@ interface ProductDetailsCompProps {
   variant?: 'page' | 'drawer';
   onSelectRelatedProduct?: (productId: number) => void;
   onCategoryNavigate?: () => void;
+  onProductDeleted?: () => void;
 }
 
 const ProductDetailsComp = (props: ProductDetailsCompProps) => {
@@ -33,10 +37,13 @@ const ProductDetailsComp = (props: ProductDetailsCompProps) => {
     variant = 'page',
     onSelectRelatedProduct,
     onCategoryNavigate,
+    onProductDeleted,
   } = props;
 
   const location = useLocation();
+  const navigate = useNavigate();
   const { data: product, isPending, isError, error, refetch } = useProduct(productId);
+  const deleteProduct = useDeleteProduct();
   const addToCart = useAddToCart();
   const toggleWishlist = useToggleWishlist();
   const isWishlisted = useWishlistStore(selectIsInWishlist(productId));
@@ -46,6 +53,8 @@ const ProductDetailsComp = (props: ProductDetailsCompProps) => {
     Boolean(product?.category)
   );
 
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+
   const handleAddToCart = () => {
     if (!product) return;
     addToCart(product);
@@ -54,6 +63,36 @@ const ProductDetailsComp = (props: ProductDetailsCompProps) => {
   const handleToggleWishlist = () => {
     if (!product) return;
     toggleWishlist(product);
+  };
+
+  const handleOpenDeleteDialog = () => {
+    setIsDeleteDialogOpen(true);
+  };
+
+  const handleCloseDeleteDialog = () => {
+    if (deleteProduct.isPending) return;
+    setIsDeleteDialogOpen(false);
+  };
+
+  const handleConfirmDelete = () => {
+    if (!product || deleteProduct.isPending) return;
+
+    deleteProduct.mutate(
+      { id: product.id, title: product.title },
+      {
+        onSuccess: () => {
+          setIsDeleteDialogOpen(false);
+          if (onProductDeleted) {
+            onProductDeleted();
+            return;
+          }
+          navigate(backToProducts, { replace: true });
+        },
+        onError: () => {
+          setIsDeleteDialogOpen(false);
+        },
+      }
+    );
   };
 
   const isDrawer = variant === 'drawer';
@@ -116,8 +155,10 @@ const ProductDetailsComp = (props: ProductDetailsCompProps) => {
           backToProducts={backToProducts}
           cartQuantity={cartQuantity}
           isWishlisted={isWishlisted}
+          isDeleting={deleteProduct.isPending}
           onAddToCart={handleAddToCart}
           onToggleWishlist={handleToggleWishlist}
+          onDeleteClick={handleOpenDeleteDialog}
           onCategoryNavigate={onCategoryNavigate}
         />
       </div>
@@ -128,6 +169,18 @@ const ProductDetailsComp = (props: ProductDetailsCompProps) => {
         isDrawer={isDrawer}
         onSelectRelatedProduct={onSelectRelatedProduct}
         onCategoryNavigate={onCategoryNavigate}
+      />
+
+      <ConfirmDialog
+        isOpen={isDeleteDialogOpen}
+        title="Delete product?"
+        description={`Are you sure you want to delete "${product.title}"? This will also remove it from your cart and wishlist.`}
+        confirmLabel={deleteProduct.isPending ? 'Deleting...' : 'Delete'}
+        cancelLabel="Cancel"
+        variant="danger"
+        isLoading={deleteProduct.isPending}
+        onConfirm={handleConfirmDelete}
+        onCancel={handleCloseDeleteDialog}
       />
     </div>
   );

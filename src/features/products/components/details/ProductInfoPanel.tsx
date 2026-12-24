@@ -1,5 +1,13 @@
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Heart, Package, ShoppingCart, Star } from 'lucide-react';
+import {
+  ArrowLeft,
+  Heart,
+  Package,
+  Pencil,
+  ShoppingCart,
+  Star,
+  Trash2,
+} from 'lucide-react';
 
 import type { IProduct } from '@/features/products/types/product.types';
 import { formatCategoryLabel } from '@/features/products/utils/productQueryParams';
@@ -10,8 +18,10 @@ interface ProductInfoPanelProps {
   backToProducts: string;
   cartQuantity: number;
   isWishlisted: boolean;
+  isDeleting?: boolean;
   onAddToCart: () => void;
   onToggleWishlist: () => void;
+  onDeleteClick?: () => void;
   onCategoryNavigate?: () => void;
 }
 
@@ -22,8 +32,10 @@ const ProductInfoPanel = (props: ProductInfoPanelProps) => {
     backToProducts,
     cartQuantity,
     isWishlisted,
+    isDeleting = false,
     onAddToCart,
     onToggleWishlist,
+    onDeleteClick,
     onCategoryNavigate,
   } = props;
 
@@ -138,6 +150,29 @@ const ProductInfoPanel = (props: ProductInfoPanelProps) => {
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Back to Products
           </Link>
+        )}
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center gap-2.5 border-t border-gray-100 pt-4 dark:border-gray-800">
+        <Link
+          to={`/products/${product.id}/edit`}
+          state={{ from: backToProducts }}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 px-3.5 py-2 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+        >
+          <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+          Edit Product
+        </Link>
+
+        {onDeleteClick && (
+          <button
+            type="button"
+            onClick={onDeleteClick}
+            disabled={isDeleting}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-medium text-red-700 transition-colors hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-400 dark:hover:bg-red-950"
+          >
+            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+            {isDeleting ? 'Deleting...' : 'Delete Product'}
+          </button>
         )}
       </div>
     </div>

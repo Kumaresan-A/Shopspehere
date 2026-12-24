@@ -162,6 +162,7 @@ const ProductDetailsDrawer = (props: ProductDetailsDrawerProps) => {
             variant="drawer"
             onSelectRelatedProduct={onSelectProduct}
             onCategoryNavigate={onClose}
+            onProductDeleted={onClose}
           />
         </div>
       </aside>

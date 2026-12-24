@@ -1,43 +1,61 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 
 import { productApi } from '@/features/products/api/product.api';
-import { productKeys } from '@/features/products/api/productKeys';
+import type {
+  IProduct,
+  IUpdateProductPayload,
+} from '@/features/products/types/product.types';
+import {
+  cancelProductQueries,
+  patchProductInCaches,
+  restoreProductCaches,
+  snapshotProductCaches,
+  type ProductCacheSnapshot,
+} from '@/features/products/utils/productCache.utils';
 
-import type { IProduct } from '@/features/products/types/product.types';
+export interface IUpdateProductVariables {
+  id: number;
+  data: IUpdateProductPayload;
+}
 
-interface IUpdateProduct {
-    id: number;
-    data: Partial<IProduct>;
+interface UpdateProductContext {
+  snapshot: ProductCacheSnapshot;
+  toastId: string | number;
 }
 
 export const useUpdateProduct = () => {
-    const queryClient = useQueryClient();
+  const queryClient = useQueryClient();
 
-    return useMutation({
-        mutationFn: ({ id, data }: IUpdateProduct) => productApi.updateProduct(id, data),
+  return useMutation<IProduct, Error, IUpdateProductVariables, UpdateProductContext>({
+    mutationFn: ({ id, data }) => productApi.updateProduct(id, data),
 
-        onMutate: async ({ id, data }) => {
-            await queryClient.cancelQueries({ queryKey: productKeys.detail(id) });
+    onMutate: async ({ id, data }) => {
+      const toastId = toast.loading('Saving product changes...');
+      await cancelProductQueries(queryClient, id);
 
-            const previousProduct = queryClient.getQueryData<IProduct>(productKeys.detail(id));
+      const snapshot = snapshotProductCaches(queryClient, id);
+      patchProductInCaches(queryClient, id, data);
 
-            queryClient.setQueryData<IProduct>(productKeys.detail(id), (old) => {
-                if (!old) return old;
-                return { ...old, ...data };
-            });
+      return { snapshot, toastId };
+    },
 
-            return { previousProduct, id}
-        },
+    onSuccess: (updatedProduct, { id, data }, context) => {
+      patchProductInCaches(queryClient, id, {
+        ...updatedProduct,
+        ...data,
+        id,
+      });
+      toast.success(`Updated "${data.title ?? updatedProduct.title}"`, {
+        id: context.toastId,
+      });
+    },
 
-        onError: (_error, _variables, context) => {
-            if (context?.previousProduct) {
-                queryClient.setQueryData(productKeys.detail(context.id), context.previousProduct);
-            }
-        },
-
-        onSettled: (_data, _error, variable) => {
-            queryClient.invalidateQueries({ queryKey: productKeys.detail(variable.id) });
-            queryClient.invalidateQueries({ queryKey: productKeys.lists() });
-        }
-    })
-}
+    onError: (error, _variables, context) => {
+      restoreProductCaches(queryClient, context?.snapshot);
+      toast.error(error.message || 'Failed to update product', {
+        id: context?.toastId,
+      });
+    },
+  });
+};

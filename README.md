@@ -1,75 +1,139 @@
-# React + TypeScript + Vite
+# ShopSphere
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+An e-commerce product discovery, catalog management, and analytics dashboard application built with **React**, **TypeScript**, **Vite**, **TanStack Query**, **Zustand**, and **Tailwind CSS v4**.
 
-Currently, two official plugins are available:
+> **Live Demo:** _Add your Vercel deployment URL here_
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+---
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Product Discovery & Catalog**: Debounced search, category filtering, multi-option sorting, configurable pagination, infinite scroll mode, and URL-synchronized state.
+- **Product Details**: Dedicated details page and slide-over drawer mode with image gallery, ratings, stock badges, breadcrumbs, and related products.
+- **Product Management (CRUD)**: Create, edit, and delete products with **React Hook Form + Zod** validation, optimistic cache updates, automatic rollback on error, and **Sonner** toast notifications.
+- **Shopping Cart & Wishlist**: Persistent **Zustand** stores with stock-aware quantity normalization, duplicate prevention, selector-based subscriptions, and live header badges.
+- **Analytics Dashboard**: Interactive **Recharts** visualizations for category and price distributions alongside catalog, cart, and wishlist KPI metric cards.
+- **Accessibility & UX**: Light/dark theme persistence, responsive collapsible navigation, skip-to-content link, focus-trapped modals/dialogs/drawers, ARIA live regions, offline/reconnected banner, and route-level Error Boundaries.
 
-## Expanding the ESLint configuration
+---
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Tech Stack
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+| Layer | Technology |
+| --- | --- |
+| Framework | React 19 + TypeScript (Strict) |
+| Build Tool | Vite 8 |
+| Server State | TanStack Query v5 |
+| Client State | Zustand v5 (with `persist`) |
+| HTTP Client | Axios (with normalized error interceptor) |
+| Routing | React Router v7 (lazy-loaded routes) |
+| Styling & Icons | Tailwind CSS v4 + Lucide React |
+| Forms & Validation | React Hook Form + Zod |
+| Charts & Toasts | Recharts + Sonner |
+| Testing | Vitest + React Testing Library + jsdom |
+| API | [DummyJSON Products API](https://dummyjson.com/docs/products) |
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+---
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Architecture Overview
 
+ShopSphere separates **server state** (TanStack Query) from **client state** (Zustand) inside a feature-based directory structure:
+
+```mermaid
+flowchart TB
+  UI["Pages & Feature Components"]
+  Router["React Router v7 (Lazy Routes + Suspense)"]
+  ServerState["TanStack Query (Cache, Prefetch, Optimistic Mutations)"]
+  ClientState["Zustand Stores (Cart, Wishlist, UI Theme/Sidebar)"]
+  API["Axios Client (src/lib/axios.ts)"]
+  DummyJSON["DummyJSON REST API"]
+  LocalStorage["Browser localStorage"]
+
+  Router --> UI
+  UI --> ServerState
+  UI --> ClientState
+  ServerState --> API
+  API --> DummyJSON
+  ClientState --> LocalStorage
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+### Folder Structure
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```text
+src/
+├── app/
+│   ├── providers/        # AppProvider, QueryProvider
+│   └── routers/          # Lazy-loaded route definitions
+├── components/
+│   ├── common/           # ErrorBoundary, NetworkStatusBanner
+│   ├── layout/           # MainLayout, Header, Sidebar
+│   └── ui/               # Modal, ConfirmDialog, Dropdown, FormField, OptimizedImage
+├── features/
+│   ├── cart/             # Cart page, components, hooks, store, utils
+│   ├── dashboard/        # Analytics page, KPI cards, Recharts charts, metrics utils
+│   ├── products/         # API, query keys, CRUD hooks, forms, schemas, list & detail views
+│   └── wishlist/         # Wishlist page, components, hooks, store
+├── hooks/                # useDebouncedValue, useFocusTrap
+├── lib/                  # axios.ts, queryClient.ts
+├── pages/                # NotFoundPage
+├── store/                # ui.store.ts (theme & sidebar preferences)
+└── test/                 # Vitest setup and renderWithProviders helper
 ```
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 22+
+- npm
+
+### Installation
+
+```bash
+git clone https://github.com/Kumaresan-A/Shopspehere.git
+cd Shopspehere
+npm install
+```
+
+### Environment Variables
+
+Copy `.env.example` to `.env`:
+
+```bash
+cp .env.example .env
+```
+
+| Variable | Description | Default |
+| --- | --- | --- |
+| `VITE_API_BASE_URL` | Base URL for the DummyJSON API | `https://dummyjson.com` |
+
+### Available Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start local Vite dev server on port 5173 |
+| `npm run build` | Type-check (`tsc -b`) and build for production |
+| `npm run preview` | Preview the production build locally |
+| `npm run lint` | Run ESLint across the repository |
+| `npm run format` | Format files with Prettier |
+| `npm run test` | Run Vitest in watch mode |
+| `npm run test:run` | Run all Vitest tests once |
+
+---
+
+## Deployment
+
+ShopSphere is configured for **Vercel** with `vercel.json` providing SPA catch-all rewrites so direct visits and refreshes on nested routes (e.g., `/products/1`, `/products/new`, `/cart`) resolve to `index.html`.
+
+---
+
+## Screenshots
+
+_Add screenshots of the deployed app here:_
+
+- Dashboard Overview (Light & Dark Mode)
+- Product Catalog (Grid / Infinite Scroll / Filters)
+- Product Details Drawer & Page
+- Shopping Cart & Wishlist

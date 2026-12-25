@@ -399,7 +399,7 @@ shopsphere/
 | 3 | Global state | Cart and wishlist | Completed |
 | 4 | Mutations | Data synchronization | Completed |
 | 5 | Advanced frontend | Analytics and optimization | Completed |
-| 6 | Production readiness | Tested and deployed portfolio project | Pending |
+| 6 | Production readiness | Tested and deployed portfolio project | In Progress (6.1, 6.3–6.6 done; 6.2 manual) |
 
 ### Development rules
 
@@ -438,4 +438,4 @@ At the end of all six phases, ShopSphere should demonstrate advanced React and T
 
 **Final objective:** A complete, professional-grade frontend portfolio project that can be demonstrated in technical interviews and used to showcase practical Lead Frontend Engineer skills.
 
-**Execution status:** Phases 1, 2, 3, 4, and 5 completed. Continue with Phase 6 — Production Readiness.
+**Execution status:** Phases 1–5 completed. Phase 6 (6.1, 6.3–6.6) completed; 6.2 (Testing) in progress manually.

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 
+import ErrorBoundary from '@/components/common/ErrorBoundary';
 import {
   selectIsSidebarOpen,
   selectTheme,
@@ -10,6 +11,7 @@ import Header from './Header';
 import Sidebar from './Sidebar';
 
 const MainLayout = () => {
+  const location = useLocation();
   const theme = useUIStore(selectTheme);
   const isSidebarOpen = useUIStore(selectIsSidebarOpen);
   const closeSidebar = useUIStore((state) => state.closeSidebar);
@@ -36,6 +38,13 @@ const MainLayout = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-blue-600 focus:px-4 focus:py-2 focus:text-sm font-semibold focus:text-white focus:shadow-lg focus:outline-none"
+      >
+        Skip to main content
+      </a>
+
       <Header />
 
       <div className="relative flex">
@@ -50,8 +59,18 @@ const MainLayout = () => {
 
         <Sidebar />
 
-        <main className="min-w-0 flex-1 p-4 md:p-6">
-          <Outlet />
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="min-w-0 flex-1 p-4 focus:outline-none md:p-6"
+        >
+          <ErrorBoundary
+            resetKeys={[location.pathname, location.search]}
+            title="Unable to render this page"
+            description="An error occurred while displaying this page. You can retry or navigate to another section."
+          >
+            <Outlet />
+          </ErrorBoundary>
         </main>
       </div>
     </div>

@@ -2,6 +2,7 @@ import { memo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { ShoppingCart, Star, Trash2 } from 'lucide-react';
 
+import OptimizedImage from '@/components/ui/OptimizedImage';
 import { formatCurrency } from '@/features/cart/utils/cart.utils';
 import type { IProduct } from '@/features/products/types/product.types';
 import { formatCategoryLabel } from '@/features/products/utils/productQueryParams';
@@ -29,10 +30,9 @@ const WishlistItemCard = memo((props: WishlistItemCardProps) => {
     <article className="group flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md dark:border-gray-800 dark:bg-gray-900">
       <div className="relative aspect-4/3 overflow-hidden bg-gray-100 dark:bg-gray-800">
         <Link to={`/products/${product.id}`} className="block h-full w-full">
-          <img
+          <OptimizedImage
             src={product.thumbnail}
             alt={product.title}
-            loading="lazy"
             className="h-full w-full object-contain p-3 transition-transform duration-300 group-hover:scale-105"
           />
         </Link>

@@ -2,6 +2,7 @@ import { memo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, Minus, Plus, Trash2 } from 'lucide-react';
 
+import OptimizedImage from '@/components/ui/OptimizedImage';
 import { formatCategoryLabel } from '@/features/products/utils/productQueryParams';
 import type { ICartItem } from '@/features/cart/store/cart.store';
 import { formatCurrency, getCartItemSubtotal } from '@/features/cart/utils/cart.utils';
@@ -51,10 +52,9 @@ const CartItemRow = memo((props: CartItemRowProps) => {
         to={`/products/${item.id}`}
         className="flex h-24 w-24 shrink-0 items-center justify-center self-start overflow-hidden rounded-lg bg-gray-100 p-2 dark:bg-gray-800 sm:self-center"
       >
-        <img
+        <OptimizedImage
           src={item.thumbnail}
           alt={item.title}
-          loading="lazy"
           className="h-full w-full object-contain"
         />
       </Link>

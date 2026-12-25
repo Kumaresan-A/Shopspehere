@@ -2,7 +2,7 @@
 
 An e-commerce product discovery, catalog management, and analytics dashboard application built with **React**, **TypeScript**, **Vite**, **TanStack Query**, **Zustand**, and **Tailwind CSS v4**.
 
-> **Live Demo:** _Add your Vercel deployment URL here_
+> **Live Demo:** [https://shopspehere-chi.vercel.app/](https://shopspehere-chi.vercel.app/)
 
 ---
 
@@ -131,9 +131,48 @@ ShopSphere is configured for **Vercel** with `vercel.json` providing SPA catch-a
 
 ## Screenshots
 
-_Add screenshots of the deployed app here:_
+Captured from the [live demo](https://shopspehere-chi.vercel.app/).
 
-- Dashboard Overview (Light & Dark Mode)
-- Product Catalog (Grid / Infinite Scroll / Filters)
-- Product Details Drawer & Page
-- Shopping Cart & Wishlist
+### Dashboard Overview
+
+Light mode:
+
+![Dashboard overview in light mode](public/screenshots/dashboard-light.png)
+
+Dark mode:
+
+![Dashboard overview in dark mode](public/screenshots/dashboard-dark.png)
+
+### Product Catalog
+
+Grid view:
+
+![Product catalog in paginated grid view](public/screenshots/catalog-grid.png)
+
+Infinite scroll:
+
+![Product catalog in infinite scroll view](public/screenshots/catalog-infinite.png)
+
+Search and sort filters:
+
+![Product catalog with search and sorting filters applied](public/screenshots/catalog-filters.png)
+
+### Product Details
+
+Side drawer:
+
+![Product details opened in the catalog side drawer](public/screenshots/product-details-drawer.png)
+
+Dedicated page:
+
+![Product details page with gallery, pricing, and actions](public/screenshots/product-details-page.png)
+
+### Shopping Cart & Wishlist
+
+Shopping cart:
+
+![Shopping cart with items and order summary](public/screenshots/cart.png)
+
+Wishlist:
+
+![Wishlist with saved products](public/screenshots/wishlist.png)

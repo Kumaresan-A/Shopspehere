@@ -6,17 +6,6 @@ An e-commerce product discovery, catalog management, and analytics dashboard app
 
 ---
 
-## Features
-
-- **Product Discovery & Catalog**: Debounced search, category filtering, multi-option sorting, configurable pagination, infinite scroll mode, and URL-synchronized state.
-- **Product Details**: Dedicated details page and slide-over drawer mode with image gallery, ratings, stock badges, breadcrumbs, and related products.
-- **Product Management (CRUD)**: Create, edit, and delete products with **React Hook Form + Zod** validation, optimistic cache updates, automatic rollback on error, and **Sonner** toast notifications.
-- **Shopping Cart & Wishlist**: Persistent **Zustand** stores with stock-aware quantity normalization, duplicate prevention, selector-based subscriptions, and live header badges.
-- **Analytics Dashboard**: Interactive **Recharts** visualizations for category and price distributions alongside catalog, cart, and wishlist KPI metric cards.
-- **Accessibility & UX**: Light/dark theme persistence, responsive collapsible navigation, skip-to-content link, focus-trapped modals/dialogs/drawers, ARIA live regions, offline/reconnected banner, and route-level Error Boundaries.
-
----
-
 ## Tech Stack
 
 | Layer | Technology |
@@ -32,6 +21,17 @@ An e-commerce product discovery, catalog management, and analytics dashboard app
 | Charts & Toasts | Recharts + Sonner |
 | Testing | Vitest + React Testing Library + jsdom |
 | API | [DummyJSON Products API](https://dummyjson.com/docs/products) |
+
+---
+
+## Features
+
+- **Product Discovery & Catalog**: Debounced search, category filtering, multi-option sorting, configurable pagination, infinite scroll mode, and URL-synchronized state.
+- **Product Details**: Dedicated details page and slide-over drawer mode with image gallery, ratings, stock badges, breadcrumbs, and related products.
+- **Product Management (CRUD)**: Create, edit, and delete products with **React Hook Form + Zod** validation, optimistic cache updates, automatic rollback on error, and **Sonner** toast notifications.
+- **Shopping Cart & Wishlist**: Persistent **Zustand** stores with stock-aware quantity normalization, duplicate prevention, selector-based subscriptions, and live header badges.
+- **Analytics Dashboard**: Interactive **Recharts** visualizations for category and price distributions alongside catalog, cart, and wishlist KPI metric cards.
+- **Accessibility & UX**: Light/dark theme persistence, responsive collapsible navigation, skip-to-content link, focus-trapped modals/dialogs/drawers, ARIA live regions, offline/reconnected banner, and route-level Error Boundaries.
 
 ---
 

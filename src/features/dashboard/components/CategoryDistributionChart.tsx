@@ -41,7 +41,11 @@ const CategoryDistributionChart = memo(
           </p>
         </div>
 
-        <div className="h-72 w-full min-w-0">
+        <div
+          className="h-72 w-full min-w-0"
+          role="img"
+          aria-label="Bar chart showing top categories by product count"
+        >
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={data}

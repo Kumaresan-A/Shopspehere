@@ -30,7 +30,11 @@ const ProductPageHeader = (props: ProductPageHeaderProps) => {
 
       <div className="flex items-center gap-3">
         {isUpdating && (
-          <span className="text-xs font-medium text-blue-600 dark:text-blue-400">
+          <span
+            role="status"
+            aria-live="polite"
+            className="text-xs font-medium text-blue-600 dark:text-blue-400"
+          >
             Updating results...
           </span>
         )}
@@ -38,7 +42,7 @@ const ProductPageHeader = (props: ProductPageHeaderProps) => {
         <Link
           to="/products/new"
           state={{ from: fullPageBackPath }}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-950"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           Add Product

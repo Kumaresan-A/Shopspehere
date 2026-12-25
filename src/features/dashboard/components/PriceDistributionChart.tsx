@@ -44,7 +44,11 @@ const PriceDistributionChart = memo((props: PriceDistributionChartProps) => {
         </p>
       </div>
 
-      <div className="h-72 w-full min-w-0">
+      <div
+        className="h-72 w-full min-w-0"
+        role="img"
+        aria-label="Bar chart showing catalog price distribution across pricing tiers"
+      >
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={data}

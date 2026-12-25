@@ -14,7 +14,11 @@ const WishlistPage = lazy(() => import("@/features/wishlist/pages/WishlistPage")
 
 const RouteLoader = () => {
     return (
-        <div className="flex items-center justify-center h-screen">
+        <div
+            role="status"
+            aria-live="polite"
+            className="flex items-center justify-center h-screen"
+        >
             <p className="text-center text-gray-500">Loading...</p>
         </div>
     )

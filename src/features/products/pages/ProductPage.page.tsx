@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 
+import { productApi } from '@/features/products/api/product.api';
+import { productKeys } from '@/features/products/api/productKeys';
 import ProductDetailsDrawer from '@/features/products/components/details/ProductDetailsDrawer';
 import ProductCatalogContent from '@/features/products/components/list/ProductCatalogContent';
 import ProductToolbar from '@/features/products/components/list/ProductToolbar';
@@ -10,6 +13,7 @@ import { useInfiniteProducts } from '@/features/products/hooks/useInfiniteProduc
 import { useProducts } from '@/features/products/hooks/useProducts';
 import { useProductScrollRestoration } from '@/features/products/hooks/useProductScrollRestoration';
 import type {
+  IProductParams,
   ProductDetailDisplayMode,
   ProductSortOption,
   ProductViewMode,
@@ -29,10 +33,15 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 
 const ProductPage = () => {
   const location = useLocation();
+  const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { data: categories = [], isPending: isCategoriesLoading } = useCategories();
+  const { data: categories = [], isPending: isCategoriesLoading } =
+    useCategories();
 
-  const urlState = useMemo(() => parseProductSearchParams(searchParams), [searchParams]);
+  const urlState = useMemo(
+    () => parseProductSearchParams(searchParams),
+    [searchParams]
+  );
 
   const [searchInput, setSearchInput] = useState(urlState.q);
   const [prevUrlQ, setPrevUrlQ] = useState(urlState.q);
@@ -40,7 +49,9 @@ const ProductPage = () => {
   const [detailMode, setDetailMode] = useState<ProductDetailDisplayMode>(
     getStoredProductDetailMode
   );
-  const [selectedProductId, setSelectedProductId] = useState<number | null>(null);
+  const [selectedProductId, setSelectedProductId] = useState<number | null>(
+    null
+  );
 
   if (urlState.q !== prevUrlQ) {
     setPrevUrlQ(urlState.q);
@@ -60,6 +71,8 @@ const ProductPage = () => {
   const paginatedQuery = useProducts(apiParams, !isInfinite);
   const infiniteQuery = useInfiniteProducts(infiniteApiParams, isInfinite);
   const { fetchNextPage } = infiniteQuery;
+  const paginatedRefetch = paginatedQuery.refetch;
+  const infiniteRefetch = infiniteQuery.refetch;
 
   const handleLoadMore = useCallback(() => {
     fetchNextPage();
@@ -73,88 +86,114 @@ const ProductPage = () => {
     setSelectedProductId(null);
   }, []);
 
-  const handleCategoryChange = (category: string) => {
-    setSearchInput('');
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      next.delete('q');
-      if (category) {
-        next.set('category', category);
-      } else {
-        next.delete('category');
-      }
-      next.delete('page');
-      return next;
-    });
-  };
-
-  const handleSortChange = (sort: ProductSortOption) => {
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      if (sort === 'default') {
-        next.delete('sort');
-      } else {
-        next.set('sort', sort);
-      }
-      next.delete('page');
-      return next;
-    });
-  };
-
-  const handleLimitChange = (limit: number) => {
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      if (limit === DEFAULT_LIMIT) {
-        next.delete('limit');
-      } else {
-        next.set('limit', String(limit));
-      }
-      next.delete('page');
-      return next;
-    });
-  };
-
-  const handlePageChange = (page: number) => {
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      if (page <= DEFAULT_PAGE) {
+  const handleCategoryChange = useCallback(
+    (category: string) => {
+      setSearchInput('');
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete('q');
+        if (category) {
+          next.set('category', category);
+        } else {
+          next.delete('category');
+        }
         next.delete('page');
-      } else {
-        next.set('page', String(page));
-      }
-      return next;
-    });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+        return next;
+      });
+    },
+    [setSearchParams]
+  );
 
-  const handleViewChange = (nextView: ProductViewMode) => {
-    setView(nextView);
-    setStoredProductView(nextView);
-    if (nextView === 'infinite') {
-      setSearchParams(
-        (prev) => {
-          if (!prev.has('page')) return prev;
-          const next = new URLSearchParams(prev);
+  const handleSortChange = useCallback(
+    (sort: ProductSortOption) => {
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev);
+        if (sort === 'default') {
+          next.delete('sort');
+        } else {
+          next.set('sort', sort);
+        }
+        next.delete('page');
+        return next;
+      });
+    },
+    [setSearchParams]
+  );
+
+  const handleLimitChange = useCallback(
+    (limit: number) => {
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev);
+        if (limit === DEFAULT_LIMIT) {
+          next.delete('limit');
+        } else {
+          next.set('limit', String(limit));
+        }
+        next.delete('page');
+        return next;
+      });
+    },
+    [setSearchParams]
+  );
+
+  const handlePageChange = useCallback(
+    (page: number) => {
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev);
+        if (page <= DEFAULT_PAGE) {
           next.delete('page');
-          return next;
-        },
-        { replace: true }
-      );
-    }
-  };
+        } else {
+          next.set('page', String(page));
+        }
+        return next;
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [setSearchParams]
+  );
 
-  const handleDetailModeChange = (nextMode: ProductDetailDisplayMode) => {
-    setDetailMode(nextMode);
-    setStoredProductDetailMode(nextMode);
-    if (nextMode === 'page') {
-      setSelectedProductId(null);
-    }
-  };
+  const handleViewChange = useCallback(
+    (nextView: ProductViewMode) => {
+      setView(nextView);
+      setStoredProductView(nextView);
+      if (nextView === 'infinite') {
+        setSearchParams(
+          (prev) => {
+            if (!prev.has('page')) return prev;
+            const next = new URLSearchParams(prev);
+            next.delete('page');
+            return next;
+          },
+          { replace: true }
+        );
+      }
+    },
+    [setSearchParams]
+  );
 
-  const handleResetFilters = () => {
+  const handleDetailModeChange = useCallback(
+    (nextMode: ProductDetailDisplayMode) => {
+      setDetailMode(nextMode);
+      setStoredProductDetailMode(nextMode);
+      if (nextMode === 'page') {
+        setSelectedProductId(null);
+      }
+    },
+    []
+  );
+
+  const handleResetFilters = useCallback(() => {
     setSearchInput('');
     setSearchParams({});
-  };
+  }, [setSearchParams]);
+
+  const handleRetry = useCallback(() => {
+    if (isInfinite) {
+      void infiniteRefetch();
+    } else {
+      void paginatedRefetch();
+    }
+  }, [isInfinite, infiniteRefetch, paginatedRefetch]);
 
   const products = useMemo(() => {
     if (isInfinite) {
@@ -182,19 +221,52 @@ const ProductPage = () => {
     );
   }, [debouncedSearch, urlState.q, setSearchParams]);
 
+  useEffect(() => {
+    if (isInfinite || !paginatedQuery.data) return;
+
+    const { skip, products: pageProducts, total } = paginatedQuery.data;
+    const hasNextPaginatedPage = skip + pageProducts.length < total;
+    if (!hasNextPaginatedPage) return;
+
+    const nextPageParams: IProductParams = {
+      ...apiParams,
+      search: apiParams.search?.trim() || undefined,
+      category: apiParams.search?.trim()
+        ? undefined
+        : apiParams.category || undefined,
+      page: (apiParams.page ?? DEFAULT_PAGE) + 1,
+    };
+
+    void queryClient
+      .query({
+        queryKey: productKeys.list(nextPageParams),
+        queryFn: ({ signal }) => productApi.getProducts(nextPageParams, signal),
+      })
+      .catch(() => {});
+  }, [apiParams, isInfinite, paginatedQuery.data, queryClient]);
+
   const totalProducts = isInfinite
     ? (infiniteQuery.data?.pages[0]?.total ?? 0)
     : (paginatedQuery.data?.total ?? 0);
-  const isPending = isInfinite ? infiniteQuery.isPending : paginatedQuery.isPending;
-  const isFetching = isInfinite ? infiniteQuery.isFetching : paginatedQuery.isFetching;
+  const isPending = isInfinite
+    ? infiniteQuery.isPending
+    : paginatedQuery.isPending;
+  const isFetching = isInfinite
+    ? infiniteQuery.isFetching
+    : paginatedQuery.isFetching;
   const isError = isInfinite ? infiniteQuery.isError : paginatedQuery.isError;
   const error = isInfinite ? infiniteQuery.error : paginatedQuery.error;
-  const refetch = isInfinite ? infiniteQuery.refetch : paginatedQuery.refetch;
-  const hasFilters = Boolean(urlState.q || urlState.category || urlState.sort !== 'default');
+  const hasFilters = Boolean(
+    urlState.q || urlState.category || urlState.sort !== 'default'
+  );
   const isDrawerOpen = detailMode === 'drawer' && selectedProductId !== null;
   const fullPageBackPath = `${location.pathname}${location.search}`;
 
-  useProductScrollRestoration(fullPageBackPath, isInfinite, !isPending && products.length > 0);
+  useProductScrollRestoration(
+    fullPageBackPath,
+    isInfinite,
+    !isPending && products.length > 0
+  );
 
   return (
     <section className="space-y-6">
@@ -263,8 +335,10 @@ const ProductPage = () => {
             hasFilters={hasFilters}
             isDrawerOpen={isDrawerOpen}
             selectedProductId={selectedProductId}
-            onSelectProduct={detailMode === 'drawer' ? handleSelectProduct : undefined}
-            onRetry={() => refetch()}
+            onSelectProduct={
+              detailMode === 'drawer' ? handleSelectProduct : undefined
+            }
+            onRetry={handleRetry}
             onResetFilters={handleResetFilters}
             onLoadMore={handleLoadMore}
             onPageChange={handlePageChange}

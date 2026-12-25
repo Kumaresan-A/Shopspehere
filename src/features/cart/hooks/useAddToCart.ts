@@ -2,8 +2,8 @@ import { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 
-import type { IProduct } from '../../products/types/product.types';
-import { useCartStore } from '../store/cart.store';
+import type { IProduct } from '@/features/products/types/product.types';
+import { useCartStore } from '@/features/cart/store/cart.store';
 
 export const useAddToCart = () => {
   const addItem = useCartStore((state) => state.addItem);

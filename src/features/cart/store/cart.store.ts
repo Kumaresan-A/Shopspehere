@@ -1,12 +1,12 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-import type { IProduct } from '../../products/types/product.types';
+import type { IProduct } from '@/features/products/types/product.types';
 import {
   getCartItemCount,
   getCartSubtotal,
   normalizeQuantity,
-} from '../utils/cart.utils';
+} from '@/features/cart/utils/cart.utils';
 
 export interface ICartItem {
   id: number;

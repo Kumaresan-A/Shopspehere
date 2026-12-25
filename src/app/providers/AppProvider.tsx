@@ -3,7 +3,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { Toaster } from 'sonner';
 
 import { selectTheme, useUIStore } from '@/store/ui.store';
-import { QueryProvider } from './QueryProvider';
+import QueryProvider from './QueryProvider';
 
 interface AppProviderProps {
   children: ReactNode;

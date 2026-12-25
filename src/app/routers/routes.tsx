@@ -10,7 +10,7 @@ const CreateProductPage = lazy(() => import("@/features/products/pages/CreatePro
 const EditProductPage = lazy(() => import("@/features/products/pages/EditProductPage"));
 const ProductDetailsPage = lazy(() => import("@/features/products/pages/ProductDetailsPage"));
 const CartPage = lazy(() => import("@/features/cart/pages/CartPage"));
-const WishlistPage = lazy(() => import("@/features/wishlist/pages/WishListPage"));
+const WishlistPage = lazy(() => import("@/features/wishlist/pages/WishlistPage"));
 
 const RouteLoader = () => {
     return (

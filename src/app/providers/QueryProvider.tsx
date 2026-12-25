@@ -1,17 +1,22 @@
+import type { ReactNode } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 
-import { queryClient } from '@/lib/queryclient';
+import { queryClient } from '@/lib/queryClient';
 
-interface IProps {
-    children: React.ReactNode;
+interface QueryProviderProps {
+  children: ReactNode;
 }
 
-export const QueryProvider = ({ children }: IProps) => {
-    return (
-        <QueryClientProvider client={queryClient}>
-            {children}
-            <ReactQueryDevtools initialIsOpen={false} />
-        </QueryClientProvider>
-    );
+const QueryProvider = (props: QueryProviderProps) => {
+  const { children } = props;
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      {children}
+      {import.meta.env.DEV && <ReactQueryDevtools initialIsOpen={false} />}
+    </QueryClientProvider>
+  );
 };
+
+export default QueryProvider;

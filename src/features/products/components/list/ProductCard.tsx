@@ -2,11 +2,13 @@ import { memo, type MouseEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Heart, ShoppingCart, Star } from 'lucide-react';
 
+import OptimizedImage from '@/components/ui/OptimizedImage';
 import { useAddToCart } from '@/features/cart/hooks/useAddToCart';
 import {
   selectCartItemQuantity,
   useCartStore,
 } from '@/features/cart/store/cart.store';
+import { usePrefetchProduct } from '@/features/products/hooks/usePrefetchProduct';
 import { saveProductScrollY } from '@/features/products/hooks/useProductScrollRestoration';
 import type { IProduct } from '@/features/products/types/product.types';
 import {
@@ -33,8 +35,13 @@ const ProductCard = memo((props: ProductCardProps) => {
   const location = useLocation();
   const addToCart = useAddToCart();
   const toggleWishlist = useToggleWishlist();
+  const prefetchProduct = usePrefetchProduct();
   const isWishlisted = useWishlistStore(selectIsInWishlist(product.id));
   const cartQuantity = useCartStore(selectCartItemQuantity(product.id));
+
+  const handlePrefetch = () => {
+    prefetchProduct(product.id);
+  };
 
   const handleOpenProduct = (event: MouseEvent<HTMLAnchorElement>) => {
     if (
@@ -75,6 +82,8 @@ const ProductCard = memo((props: ProductCardProps) => {
 
   return (
     <article
+      onMouseEnter={handlePrefetch}
+      onFocus={handlePrefetch}
       className={`group flex flex-col overflow-hidden rounded-xl border bg-white shadow-sm transition-shadow hover:shadow-md dark:bg-gray-900 ${
         isSelected
           ? 'border-blue-500 ring-2 ring-blue-500/30 dark:border-blue-400 dark:ring-blue-400/30'
@@ -88,10 +97,9 @@ const ProductCard = memo((props: ProductCardProps) => {
           onClick={handleOpenProduct}
           className="block h-full w-full"
         >
-          <img
+          <OptimizedImage
             src={product.thumbnail}
             alt={product.title}
-            loading="lazy"
             className="h-full w-full object-contain p-3 transition-transform duration-300 group-hover:scale-105"
           />
         </Link>

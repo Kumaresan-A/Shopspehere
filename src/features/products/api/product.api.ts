@@ -8,8 +8,14 @@ import type {
   IUpdateProductPayload,
 } from '@/features/products/types/product.types';
 
+const ANALYTICS_FIELDS =
+  'id,title,price,category,rating,stock,discountPercentage,thumbnail';
+
 export const productApi = {
-  getProducts: async (params: IProductParams): Promise<IProductResponse> => {
+  getProducts: async (
+    params: IProductParams,
+    signal?: AbortSignal
+  ): Promise<IProductResponse> => {
     const { search, category, page = 1, limit = 12, sortBy, order } = params;
     const trimmedSearch = search?.trim();
 
@@ -38,17 +44,38 @@ export const productApi = {
 
     const response = await apiClient.get<IProductResponse>(endpoint, {
       params: queryParams,
+      signal,
     });
     return response.data;
   },
 
-  getProductById: async (id: number): Promise<IProduct> => {
-    const response = await apiClient.get<IProduct>(`/products/${id}`);
+  getCatalogSummary: async (
+    signal?: AbortSignal
+  ): Promise<IProductResponse> => {
+    const response = await apiClient.get<IProductResponse>('/products', {
+      params: {
+        limit: 0,
+        select: ANALYTICS_FIELDS,
+      },
+      signal,
+    });
     return response.data;
   },
 
-  getCategories: async (): Promise<string[]> => {
-    const response = await apiClient.get<string[]>('/products/category-list');
+  getProductById: async (
+    id: number,
+    signal?: AbortSignal
+  ): Promise<IProduct> => {
+    const response = await apiClient.get<IProduct>(`/products/${id}`, {
+      signal,
+    });
+    return response.data;
+  },
+
+  getCategories: async (signal?: AbortSignal): Promise<string[]> => {
+    const response = await apiClient.get<string[]>('/products/category-list', {
+      signal,
+    });
     return response.data;
   },
 

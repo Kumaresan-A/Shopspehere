@@ -13,7 +13,7 @@ export const useProducts = (params: IProductParams, enabled = true) => {
 
   return useQuery({
     queryKey: productKeys.list(normalizedParams),
-    queryFn: () => productApi.getProducts(normalizedParams),
+    queryFn: ({ signal }) => productApi.getProducts(normalizedParams, signal),
     placeholderData: (previousData) => previousData,
     enabled,
   });

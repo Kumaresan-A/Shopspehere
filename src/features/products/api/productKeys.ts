@@ -10,4 +10,5 @@ export const productKeys = {
   details: () => [...productKeys.all, 'detail'] as const,
   detail: (id: number) => [...productKeys.details(), id] as const,
   categories: () => [...productKeys.all, 'categories'] as const,
+  analytics: () => [...productKeys.all, 'analytics'] as const,
 };

@@ -17,11 +17,14 @@ export const useInfiniteProducts = (
   return useInfiniteQuery({
     queryKey: productKeys.infiniteList(normalizedParams),
     initialPageParam: 1,
-    queryFn: ({ pageParam }) =>
-      productApi.getProducts({
-        ...normalizedParams,
-        page: pageParam,
-      }),
+    queryFn: ({ pageParam, signal }) =>
+      productApi.getProducts(
+        {
+          ...normalizedParams,
+          page: pageParam,
+        },
+        signal
+      ),
     getNextPageParam: (lastPage, allPages) => {
       const loadedCount = lastPage.skip + lastPage.products.length;
       return loadedCount < lastPage.total ? allPages.length + 1 : undefined;
